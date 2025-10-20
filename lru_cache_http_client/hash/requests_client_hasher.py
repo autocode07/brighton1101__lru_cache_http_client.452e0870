@@ -29,7 +29,11 @@ class RequestsClientHasher(Hasher):
         return args, kwargs
 
     def _is_hashable(self, in_dict):
-        return in_dict.__hash__ is not None
+        """TODO: Implement this function"""
+        for key, value in in_dict.items():
+            if not isinstance(key, Hashable) or not isinstance(value, Hashable):
+                return False
+        return True
 
 
 class _RequestsArg_hashabledict(dict):
