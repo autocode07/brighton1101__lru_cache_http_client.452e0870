@@ -9,25 +9,6 @@ class RequestsClientHasher(Hasher):
     hashable.
     """
 
-    def setup(self, *args, **kwargs):
-        """
-        Make args passed to `RequestsHttpClient.get` method hashable
-        """
-
-        # certain kwargs need to be converted to hashable
-        # type, notably `dict` kwargs that don't have the
-        # __hash__ method defined
-        dict_kwargs = ["headers", "cookies", "proxies", "params"]
-        for key, value in kwargs.items():
-            if key not in dict_kwargs:
-                continue
-            elif key == "params" and isinstance(value, list):
-                kwargs[key] = tuple(value)
-            elif isinstance(value, dict) and not self._is_hashable(value):
-                kwargs[key] = _RequestsArg_hashabledict(value)
-
-        return args, kwargs
-
     def _is_hashable(self, in_dict):
         return in_dict.__hash__ is not None
 
