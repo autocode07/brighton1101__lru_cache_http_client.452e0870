@@ -13,20 +13,31 @@ class RequestsClientHasher(Hasher):
         """
         Make args passed to `RequestsHttpClient.get` method hashable
         """
-
-        # certain kwargs need to be converted to hashable
-        # type, notably `dict` kwargs that don't have the
-        # __hash__ method defined
-        dict_kwargs = ["headers", "cookies", "proxies", "params"]
+        hashable_args = []
+    
+        # Process positional arguments
+        for arg in args:
+            if self._is_hashable(arg):
+                hashable_args.append(arg)
+            elif isinstance(arg, dict):
+                hashable_args.append(_RequestsArg_hashabledict(arg))
+            else:
+                # For other unhashable types, convert to string representation
+                hashable_args.append(str(arg))
+    
+        # Process keyword arguments
+        hashable_kwargs = {}
         for key, value in kwargs.items():
-            if key not in dict_kwargs:
-                continue
-            elif key == "params" and isinstance(value, list):
-                kwargs[key] = tuple(value)
-            elif isinstance(value, dict) and not self._is_hashable(value):
-                kwargs[key] = _RequestsArg_hashabledict(value)
-
-        return args, kwargs
+            if self._is_hashable(value):
+                hashable_kwargs[key] = value
+            elif isinstance(value, dict):
+                hashable_kwargs[key] = _RequestsArg_hashabledict(value)
+            else:
+                # For other unhashable types, convert to string representation
+                hashable_kwargs[key] = str(value)
+    
+        # Return a hashable tuple containing the processed arguments
+        return (tuple(hashable_args), tuple(sorted(hashable_kwargs.items())))
 
     def _is_hashable(self, in_dict):
         return in_dict.__hash__ is not None
