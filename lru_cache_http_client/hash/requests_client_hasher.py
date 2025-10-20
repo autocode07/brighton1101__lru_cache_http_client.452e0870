@@ -19,12 +19,7 @@ class RequestsClientHasher(Hasher):
         # __hash__ method defined
         dict_kwargs = ["headers", "cookies", "proxies", "params"]
         for key, value in kwargs.items():
-            if key not in dict_kwargs:
-                continue
-            elif key == "params" and isinstance(value, list):
-                kwargs[key] = tuple(value)
-            elif isinstance(value, dict) and not self._is_hashable(value):
-                kwargs[key] = _RequestsArg_hashabledict(value)
+            pass
 
         return args, kwargs
 
