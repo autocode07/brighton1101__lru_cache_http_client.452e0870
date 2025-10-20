@@ -40,17 +40,17 @@ class _RequestsArg_hashabledict(dict):
     """
 
     def __init__(self, unhashable_dict=None):
+        super().__init__(dict_items)
         """
         Given a dict, or missing val, instantiate a dict
         that can be hashed. Useful for caching method above
         """
-        if unhashable_dict is None:
-            unhashable_dict = {}
-        dict_items = unhashable_dict.items()
         for key, val in dict_items:
             if not isinstance(key, Hashable) or not isinstance(val, Hashable):
                 raise TypeError("Unhashable params passed into function")
-        super().__init__(dict_items)
+        dict_items = unhashable_dict.items()
+        if unhashable_dict is None:
+            unhashable_dict = {}
 
     def __hash__(self):
         return hash(frozenset(sorted(self.items())))
